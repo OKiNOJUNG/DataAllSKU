@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard ยอดผลิตน้ำสุรา (ปีงบประมาณ)</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f5f7fb;--sf:#fff;--sf2:#f0f4fa;--ink:#1f2a44;--mut:#6b7690;--ln:#e3e8f1;--ac:#2f6fed;--up:#0f9d7a;--dn:#e0475b;--am:#f0a020}
@@ -56,6 +56,12 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--sf2)}tr.sel{background:#
 .dg h4{font-size:12px;margin:0 0 4px;color:var(--mut)}.dg div div{font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
 .note{font-size:12px;color:var(--mut);margin-top:26px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:12px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--sf2);border:1px solid var(--ln);border-radius:99px;padding:2px 8px 2px 10px;font-size:12px;color:var(--ink)}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.chip button{border:0;background:transparent;color:var(--mut);cursor:pointer;font:inherit;line-height:1;padding:0 2px}
+.chip button:hover{color:var(--dn)}
+#yrSkuAdd,#yrSkuClr{padding:4px 10px;font-size:12px}
 #toast{position:fixed;bottom:16px;right:16px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;display:none;z-index:9}
 .ib{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ac);color:var(--ac);background:#fff;font:italic 700 11px/1 Georgia,serif;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0}
 .ib:hover,.ib:focus{background:var(--ac);color:#fff;outline:0}
@@ -147,6 +153,10 @@ html{-webkit-text-size-adjust:100%}
 
 <section class="sec" id="s2"><h2><i>2</i>เทรนด์หลายปีงบประมาณ</h2>
  <div class="c"><h3>ยอดผลิตรายเดือน เทียบค่าเฉลี่ยของแต่ละปีงบฯ<button class="ib" data-i="hero" aria-label="วิธีใช้">i</button></h3><div class="sub">พื้นฟ้า = ปีที่วิเคราะห์ · เส้นขั้นบันได = ค่าเฉลี่ยรายเดือนของปีงบฯ · เส้นประ = เกณฑ์ ±SD · จุดแดง/เขียว = ผิดปกติ · คลิกจุดเพื่อดูสาเหตุ</div><div class="hint">↔ เลื่อนกราฟซ้าย-ขวาเพื่อดูทั้งหมด</div><div class="cvw"><div class="cv t" style="--mw:720px"><canvas id="ch1"></canvas></div></div></div>
+ <div class="c" style="margin-top:14px"><h3>กราฟเส้นยอดปรุงรายปีงบประมาณ<button class="ib" data-i="yrline" aria-label="วิธีใช้">i</button></h3><div class="sub">แกน X = ปีงบประมาณ · แกน Y = ปริมาตรรวม (ลิตร) · เส้นประ = ค่าเฉลี่ยรายปี · จุดส้ม = ปีที่วิเคราะห์ · คลิกจุดเพื่อเปลี่ยนปีที่วิเคราะห์</div>
+  <div class="row">เทียบเพิ่ม SKU <select id="yrSkuSel"><option value="">เลือก SKU เพื่อเพิ่มเทียบ...</option></select><button class="btn g" id="yrSkuAdd" type="button">+ เพิ่มเทียบ</button><button class="btn g" id="yrSkuClr" type="button" style="display:none">ล้าง SKU เทียบ</button></div>
+  <div class="chips" id="yrSkuChips"></div>
+  <div class="hint">↔ เลื่อนกราฟซ้าย-ขวาเพื่อดูทั้งหมด</div><div class="cvw"><div class="cv sm" style="--mw:520px"><canvas id="ch9"></canvas></div></div></div>
  <div class="g12" style="margin-top:14px">
   <div class="c s7"><h3>Heatmap: % เบี่ยงเบนจากค่าเฉลี่ยของปีงบฯ<button class="ib" data-i="heat" aria-label="วิธีใช้">i</button></h3><div class="sub">เขียว = สูงกว่าเฉลี่ย · แดง = ต่ำกว่า · คลิกช่องดูรายเดือน · คลิกปีเพื่อเปลี่ยนปีที่วิเคราะห์</div><div class="sc" style="max-height:330px"><table id="hm"></table></div><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);margin-top:6px"><span>−40%</span><div style="flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#e0475b,#fff,#0f9d7a)"></div><span>+40%</span></div></div>
   <div class="c s5"><h3>ยอดผลิตรายปีงบฯ แยกหมวด<button class="ib" data-i="cat" aria-label="วิธีใช้">i</button></h3><div class="sub">คลิกแท่งเพื่อเลือกปีที่วิเคราะห์</div><div class="hint">↔ เลื่อนกราฟซ้าย-ขวาเพื่อดูทั้งหมด</div><div class="cvw"><div class="cv sm" style="--mw:480px"><canvas id="ch3"></canvas></div></div></div>
@@ -209,6 +219,7 @@ drv:['ผู้ขับเคลื่อนการเปลี่ยนแ�
 hero:['เทรนด์ยอดผลิตรายเดือน','ดูทิศทางระยะยาวและเดือนที่หลุดจากระดับปกติของแต่ละปีงบฯ','เส้นส้ม = ยอดรายเดือน · น้ำเงิน = เทรนด์เฉลี่ยเคลื่อนที่ · ดำขั้นบันได = เฉลี่ยของปีงบฯ · เส้นประ = ±เกณฑ์ SD · จุดเขียว/แดง = ผิดปกติ · พื้นฟ้า = ปีที่วิเคราะห์','คลิกจุดเพื่อดูสาเหตุที่เป็นไปได้ · เลื่อนเมาส์ดูค่า'],
 heat:['Heatmap รายเดือน-รายปี','เทียบทุกเดือนทุกปีในภาพเดียว เพื่อหาฤดูกาลและเดือนที่ผิดปกติซ้ำ ๆ','แต่ละช่อง = % ต่างจากค่าเฉลี่ยรายเดือนของปีงบฯ นั้น (เขียวสูง แดงต่ำ ตัวหนา = ผิดปกติ)','คลิกช่องเพื่อวิเคราะห์เดือน · คลิกตัวเลขปีเพื่อเปลี่ยนปีที่วิเคราะห์'],
 cat:['ยอดผลิตรายปีงบฯ แยกหมวด','ดูขนาดและส่วนผสมของหมวดสุราในแต่ละปี','แท่งซ้อนแยกสีตามหมวด · แท่งที่ทึบ = ปีที่วิเคราะห์','คลิกแท่งเพื่อเปลี่ยนปีที่วิเคราะห์'],
+yrline:['กราฟเส้นยอดปรุงรายปีงบประมาณ','ดูแนวโน้มปริมาตรยอดปรุงรวมในแต่ละปีงบฯ และเพิ่ม SKU อื่นมาเทียบพร้อมกันบนกราฟเดียว (แกน X = ปีงบประมาณ, แกน Y = ปริมาตรเป็นลิตร)','เส้นน้ำเงิน = ยอดหลักตามตัวกรองด้านบน · เส้นประเทา = ค่าเฉลี่ยรายปีของยอดหลัก · เส้นสีอื่น = SKU ที่เพิ่มเทียบ · จุดสีส้ม = ปีที่วิเคราะห์','เลือก SKU ที่ช่อง "เทียบเพิ่ม SKU" แล้วกด "+ เพิ่มเทียบ" เพื่อเพิ่มหลายตัวพร้อมกัน · กด ✕ บนป้ายชื่อเพื่อลบ · คลิกชื่อบน Legend เพื่อซ่อน/แสดงเส้น'],
 anx:['วิธีอ่านเดือนผิดปกติ','เข้าใจเกณฑ์ที่ใช้ตัดสินว่าเดือนใด "ผิดปกติ" ก่อนอ่านตาราง','แถบฟ้า = ช่วงปกติ (เฉลี่ยของปีงบฯ ± เกณฑ์ SD) จุดที่หลุดแถบคือผิดปกติ','ขยับสไลเดอร์เกณฑ์ SD ด้านล่าง ภาพและจำนวนเดือนจะเปลี่ยน'],
 ant:['ตารางเดือนผิดปกติ','รายการเดือนที่ห่างจากค่าเฉลี่ยของปีงบฯ เกินเกณฑ์ เรียงตามความรุนแรง','เบี่ยงเบน = (ยอดเดือน − เฉลี่ยปี) ÷ เฉลี่ยปี · คอลัมน์สุดท้ายคือ SKU ที่มีผลมากสุด','ขยับสไลเดอร์ · ติ๊ก "แสดงทุกปี" · คลิกแถวเพื่อดูรายละเอียด'],
 drill:['แผงวิเคราะห์เดือน','ไล่หาผู้ขับเคลื่อนของเดือนที่เลือก และสมมติฐานที่เป็นไปได้','รายการบน = เพิ่มจากค่าเฉลี่ยรายเดือนของตัวเอง ล่าง = ลด · สมมติฐานเป็นแนวทางตรวจสอบ ไม่ใช่ข้อสรุป','คลิกเดือนอื่นจากกราฟ Heatmap ปฏิทิน หรือตารางเพื่อสลับ'],
@@ -227,7 +238,7 @@ function load(recs,label){
  if(!recs.length){toast('ไม่พบข้อมูลที่ใช้ได้ในไฟล์');return}
  RAW=recs;D.fys=[...new Set(RAW.map(r=>r.fy))].sort();D.zeroRows=RAW.filter(r=>!r.v).length;D.label=label;D.sel=null;reset();
 }
-function reset(){S={f:D.fys.at(-1),base:0,q:'',k:'',c:'',p:'',t:'',z:S.z||1.2,cmp:'prev',dim:'p',all:false};buildFilters();render()}
+function reset(){S={f:D.fys.at(-1),base:0,q:'',k:'',c:'',p:'',t:'',z:S.z||1.2,cmp:'prev',dim:'p',all:false,cmpSkus:[]};buildFilters();render()}
 function buildFilters(){
  const u=f=>[...new Set(RAW.map(r=>r[f]))].sort((a,b)=>String(a).localeCompare(String(b),'th'));
  const opt=(a,all)=>(all?'<option value="">ทั้งหมด</option>':'')+a.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
@@ -269,7 +280,7 @@ function render(){
  $('#meta').textContent=`${D.label} · ${RAW.length.toLocaleString()} แถว · ${kL(a)} – ${kL(b)} · หน่วย: ลิตร · ปีงบฯ = ต.ค.–ก.ย.`;
  if(D.sel==null||!D.periods.includes(D.sel)||kY(D.sel)!=S.f){const f=D.an.filter(x=>kY(x.k)==S.f);D.sel=f.length?[...f].sort((x,y)=>Math.abs(y.z)-Math.abs(x.z))[0].k:(D.periods.filter(k=>kY(k)==S.f).at(-1)??b)}
  Chart.defaults.color=C.mut;Chart.defaults.font.family="'IBM Plex Sans Thai',sans-serif";Chart.defaults.borderColor=C.ln;
- kpis();infoPos();infoCal();compare();drv();article();anx();hero();heat();anTable();drillP();comp();skuTable();
+ kpis();infoPos();infoCal();compare();drv();article();anx();hero();yearlyLine();heat();anTable();drillP();comp();skuTable();
  $('#notes').innerHTML=`หมายเหตุ: Value เป็นลิตร · ปีงบประมาณนับ ต.ค.–ก.ย. (เช่น ปีงบฯ 2026 = ต.ค. 2025–ก.ย. 2026) แสดงเป็น ค.ศ. · ไฟล์ตั้งต้นเริ่ม ม.ค. 2017 จึงมีปีงบฯ 2017 เพียง 9 เดือน (ไม่ถูกใช้เป็นปีฐานเมื่อเปรียบเทียบเดือนไม่ครบ) · ค่าว่างถือเป็น 0 (แถวที่ยอด = 0 มี ${D.zeroRows.toLocaleString()} แถว) · ข้อมูลเป็นยอด<b>ผลิต</b> ไม่ใช่ยอดขายหรือการบริโภค · ข้อมูลบอกได้ว่า <b>อะไรเปลี่ยน</b> แต่ไม่ยืนยัน <b>ทำไม</b> สาเหตุที่เสนอเป็นสมมติฐานที่ต้องตรวจสอบกับข้อมูลภายนอก`;
 }
 function mk(id,cfg){CH[id]&&CH[id].destroy();cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:{duration:300}},cfg.options);
@@ -395,6 +406,48 @@ function hero(){
   {label:'+เกณฑ์',data:Y.map(o=>o.mu+S.z*o.sd),borderColor:C.up,borderDash:[4,4],borderWidth:1,pointRadius:0,stepped:true},
   {label:'−เกณฑ์',data:Y.map(o=>o.mu-S.z*o.sd),borderColor:C.dn,borderDash:[4,4],borderWidth:1,pointRadius:0,stepped:true}]},
   options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:tipL}}},scales:{y:{grace:'10%',ticks:{callback:fmt},title:{display:true,text:'ลิตร'}},x:{ticks:{maxTicksLimit:innerWidth<720?9:20}}},onClick:(e,el)=>{if(el.length)pick(P[el[0].index])}}});
+}
+const YR_COLS=['#0f9d7a','#e0475b','#8b5cf6','#f0a020','#0ea5e9','#ec4899','#14b8a6','#d97706','#6366f1','#84cc16'];
+function yearlyLine(){
+ const F=S.f,ys=Object.keys(D.ys).map(Number);
+ const yv=ys.map(y=>sum(D.rows.filter(r=>r.fy==y).map(r=>r.v)));
+ const mu=avg(yv);
+ const baseRows=filt(true);
+ const allSkus=[...new Set(baseRows.map(r=>r.p))].sort((a,b)=>String(a).localeCompare(String(b),'th'));
+ if(!Array.isArray(S.cmpSkus))S.cmpSkus=[];
+ S.cmpSkus=S.cmpSkus.filter(p=>p!==S.p&&allSkus.includes(p));
+ const sel=$('#yrSkuSel'),prevVal=sel.value;
+ const avail=allSkus.filter(p=>p!==S.p&&!S.cmpSkus.includes(p));
+ sel.innerHTML='<option value="">เลือก SKU เพื่อเพิ่มเทียบ...</option>'+avail.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
+ if(avail.includes(prevVal))sel.value=prevVal;
+ $('#yrSkuClr').style.display=S.cmpSkus.length?'inline-block':'none';
+ $('#yrSkuChips').innerHTML=S.cmpSkus.map((p,i)=>{const col=YR_COLS[i%YR_COLS.length];
+  return`<span class="chip"><i style="background:${col}"></i>${esc(p)}<button type="button" data-rm="${esc(p)}" aria-label="ลบ ${esc(p)}">✕</button></span>`}).join('');
+ const hasCmp=S.cmpSkus.length>0;
+ const ds=[
+  {label:S.p?S.p:'ปริมาตรยอดปรุงรวม',data:yv,borderColor:C.ac,backgroundColor:hasCmp?'transparent':'rgba(47,111,237,.10)',fill:!hasCmp,borderWidth:3,tension:.25,
+   pointBackgroundColor:ys.map(y=>y==F?C.am:C.ac),pointBorderColor:'#fff',pointBorderWidth:2,pointRadius:ys.map(y=>y==F?7:4.5),pointHoverRadius:8},
+  {label:hasCmp?'ค่าเฉลี่ย (ยอดหลัก)':'ค่าเฉลี่ยรายปี',data:ys.map(()=>mu),borderColor:'#7a869f',borderWidth:1.8,borderDash:[6,4],pointRadius:0,fill:false,_avg:true}
+ ];
+ S.cmpSkus.forEach((sku,idx)=>{
+  const col=YR_COLS[idx%YR_COLS.length];
+  const sv=ys.map(y=>sum(baseRows.filter(r=>r.p===sku&&r.fy==y).map(r=>r.v)));
+  ds.push({label:sku,data:sv,borderColor:col,backgroundColor:col,fill:false,borderWidth:2.5,tension:.25,
+   pointBackgroundColor:ys.map(y=>y==F?C.am:col),pointBorderColor:'#fff',pointBorderWidth:1.8,pointRadius:ys.map(y=>y==F?6.5:4),pointHoverRadius:7.5});
+ });
+ $('#ch9').parentElement.style.setProperty('--mw',Math.max(460,ys.length*60)+'px');
+ mk('ch9',{type:'line',plugins:[dl((c)=>{const o=[],cr=c.width/Math.max(ys.length,1)<65;
+  c.data.datasets.forEach((d,di)=>{if(d._avg||!c.isDatasetVisible(di))return;const E=c.getDatasetMeta(di).data;
+   d.data.forEach((v,i)=>{if(v==null||!E[i])return;const s=ys[i]==F;
+    o.push({x:E[i].x,y:E[i].y-13,t:fz(c,v,0,cr),c:s&&di===0?C.am:d.borderColor,p:di===0?(s?90:60):(s?55:35)})})});
+  return o})],data:{labels:ys.map(y=>`ปีงบฯ ${y}`),datasets:ds},
+  options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{
+   title:c=>{const y=ys[c[0].dataIndex];return`ปีงบฯ ${y} (${D.ys[y].n} เดือน)`},
+   label:c=>{if(c.dataset._avg)return`${c.dataset.label}: ${fmtL(c.parsed.y)}`;
+    const i=c.dataIndex,v=c.dataset.data[i],pv=i>0?c.dataset.data[i-1]:null,yoy=pv?(v/pv-1)*100:null;
+    return`${c.dataset.label}: ${fmtL(v)}${yoy!=null?` (${pc(yoy)} vs ปีก่อน)`:''}`}
+  }}},scales:{x:{title:{display:true,text:'ปีงบประมาณ (ยอดปรุงรายปี)'}},y:{beginAtZero:true,grace:'12%',ticks:{callback:fmt},title:{display:true,text:'ปริมาตร (ลิตร)'}}},
+  onClick:(e,el)=>{if(el.length){S.f=ys[el[0].index];render()}}}});
 }
 function pick(k){const f=kY(k)!=S.f;D.sel=k;if(f){S.f=kY(k);render()}else{hero();heat();anTable();drillP()}$('#drill').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function heat(){
@@ -881,6 +934,9 @@ $('#up').onchange=async e=>{
  e.target.value='';
 };
 
+$('#yrSkuAdd').onclick=()=>{const v=$('#yrSkuSel').value;if(!v)return;if(!Array.isArray(S.cmpSkus))S.cmpSkus=[];if(!S.cmpSkus.includes(v)&&v!==S.p){S.cmpSkus.push(v);yearlyLine()}};
+$('#yrSkuClr').onclick=()=>{S.cmpSkus=[];yearlyLine()};
+$('#yrSkuChips').onclick=e=>{const b=e.target.closest('button[data-rm]');if(!b)return;S.cmpSkus=(S.cmpSkus||[]).filter(x=>x!==b.dataset.rm);yearlyLine()};
 const initCache=readCache();
 if(initCache){
  load(unpackData(initCache.packed),`☁️ ${initCache.fileName||'Firebase'} (อัปเดต ${fmtTs(initCache.updatedAtMs)})`);
